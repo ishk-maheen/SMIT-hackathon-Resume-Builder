@@ -30,40 +30,16 @@ export default function Resume() {
       setFormData({ ...formData, [name]: value });
     }
   };
-const downloadPDF = async () => {
-  const element = previewRef.current;
 
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    backgroundColor: "#ffffff",
-
-    onclone: (doc) => {
-      const cloned = doc.querySelector("[data-pdf-root]");
-      if (cloned) {
-        cloned.style.background = "#ffffff";
-      }
-
-      // gradients hatao (sirf PDF ke liye)
-      doc.querySelectorAll("*").forEach((el) => {
-        const style = window.getComputedStyle(el);
-        if (style.backgroundImage.includes("gradient")) {
-          el.style.backgroundImage = "none";
-        }
-      });
-    }
-  });
-
-  const imgData = canvas.toDataURL("image/png");
-  const pdf = new jsPDF("p", "mm", "a4");
-
-  const pdfWidth = pdf.internal.pageSize.getWidth();
-  const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-  pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
-  pdf.save("resume.pdf");
-};
-
-  
+  const downloadPDF = async () => {
+    const canvas = await html2canvas(previewRef.current, { scale: 2 });
+    const imgData = canvas.toDataURL("image/png");
+    const pdf = new jsPDF("p", "mm", "a4");
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+    pdf.save("resume.pdf");
+  };
 
   return (
     <div className="min-h-screen bg-linear-to-b from-black via-[#0a0a12] to-black py-16 px-4">
@@ -125,7 +101,7 @@ const downloadPDF = async () => {
         {/* ================= PREVIEW ================= */}
         <div
           ref={previewRef}
-          className="bg-white rounded-2xl shadow-2xl grid grid-cols-3">
+          className="bg-white rounded-2xl shadow-2xl grid grid-cols-3 overflow-hidden">
 
           {/* LEFT */}
           <div className="col-span-1 bg-linear-to-b from-[#C63A4A] to-[#7A1E5C]
